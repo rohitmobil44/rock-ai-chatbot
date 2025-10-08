@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock AI Chatbot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: all 0.5s ease;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #0072ff, #00c6ff);
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 114, 255, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .input-field:focus {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 2px rgba(0, 198, 255, 0.5);
+        }
+        
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+            animation: fadeIn 1s ease;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pulse 3s infinite;
+        }
+        
+        .header p {
+            color: #d6d6d6;
+            font-size: 1.1rem;
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-link {
+            color: #fff;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: rgba(0, 198, 255, 0.2);
+            color: #00c6ff;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+        
+        .login-container {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 40px;
+            animation: fadeIn 1s ease;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-header h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .chat-container {
+            height: 70vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .chat-header img {
+            width: 40px;
+            height: 40px;
+            margin-right: 15px;
+        }
+        
+        .chat-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 70%;
+            padding: 15px;
+            border-radius: 15px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+            position: relative;
+        }
+        
+        .user-message {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #0072ff, #00c6ff);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .bot-message {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.1);
+            color: #f1f1f1;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .message-actions {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            display: flex;
+            gap: 5px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .message:hover .message-actions {
+            opacity: 1;
+        }
+        
+        .message-action {
+            background: rgba(0, 0, 0, 0.3);
+            border: none;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.3s ease;
+        }
+        
+        .message-action:hover {
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            margin-right: 10px;
+        }
+        
+        .chat-input button {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0072ff, #00c6ff);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        
+        .chat-input button:hover {
+            transform: scale(1.05);
+        }
+        
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.1);
+            color: #f1f1f1;
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            float: left;
+            margin: 0 1px;
+            background-color: #9E9EA1;
+            display: block;
+            border-radius: 50%;
+            opacity: 0.4;
+        }
+        
+        .typing-indicator span:nth-of-type(1) {
+            animation: typing 1s infinite;
+        }
+        
+        .typing-indicator span:nth-of-type(2) {
+            animation: typing 1s 0.33s infinite;
+        }
+        
+        .typing-indicator span:nth-of-type(3) {
+            animation: typing 1s 0.66s infinite;
+        }
+        
+        @keyframes typing {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+        
+        .about-section {
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .creator-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .creator-photo {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid rgba(0, 198, 255, 0.3);
+            animation: pulse 3s infinite;
+        }
+        
+        .creator-details {
+            max-width: 600px;
+        }
+        
+        .creator-details h3 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: #00c6ff;
+        }
+        
+        .admin-panel {
+            display: none;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .admin-section {
+            margin-bottom: 30px;
+        }
+        
+        .admin-section h2 {
+            margin-bottom: 20px;
+            color: #00c6ff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+        
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .users-table th, .users-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .users-table th {
+            background: rgba(0, 0, 0, 0.2);
+            color: #00c6ff;
+        }
+        
+        .users-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .about-editor {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        textarea.input-field {
+            border-radius: 15px;
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .staff-management {
+            margin-top: 30px;
+        }
+        
+        .staff-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .staff-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .staff-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .staff-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 15px;
+            border: 3px solid rgba(0, 198, 255, 0.3);
+        }
+        
+        .staff-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #00c6ff;
+        }
+        
+        .staff-role {
+            font-size: 0.9rem;
+            color: #ccc;
+            margin-bottom: 10px;
+        }
+        
+        .staff-description {
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-bottom: 15px;
+        }
+        
+        .staff-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .staff-actions button {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+        
+        .api-status {
+            margin-top: 15px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            background: rgba(0, 0, 0, 0.3);
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .api-status.connected {
+            background: rgba(46, 125, 50, 0.3);
+            color: #a5d6a7;
+        }
+        
+        .api-status.connected i {
+            color: #4caf50;
+        }
+        
+        .api-status.disconnected {
+            background: rgba(198, 40, 40, 0.3);
+            color: #ef9a9a;
+        }
+        
+        .api-status i {
+            margin-right: 8px;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #00c6ff;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: #ccc;
+        }
+        
+        .password-field {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .chat-container {
+                height: 80vh;
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .search-bar {
+                flex-direction: column;
+            }
+            
+            .users-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .staff-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .chat-header h2 {
+                font-size: 1.2rem;
+            }
+            
+            .message {
+                max-width: 90%;
+                padding: 12px;
+            }
+            
+            .creator-photo {
+                width: 120px;
+                height: 120px;
+            }
+        }
+        
+        .page {
+            display: none;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .page.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="page active">
+        <div class="header">
+            <h1>Rock AI Chatbot</h1>
+            <p>Please login to access the AI assistant</p>
+        </div>
+        
+        <div class="container">
+            <div class="card login-container">
+                <div class="login-header">
+                    <h2>Welcome Back</h2>
+                    <p>Enter your name to continue</p>
+                </div>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label" for="userName">Your Name</label>
+                        <input type="text" id="userName" class="input-field" placeholder="Enter your name" required>
+                    </div>
+                    
+                    <div class="form-group password-field" id="passwordGroup">
+                        <label class="form-label" for="password">Admin Password</label>
+                        <input type="password" id="password" class="input-field" placeholder="Enter admin password">
+                    </div>
+                    
+                    <button type="submit" class="btn" style="width: 100%;">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </form>
+                
+                <div style="margin-top: 20px; text-align: center;">
+                    <div class="api-status" id="sheetsStatus">
+                        <i class="fas fa-sync-alt fa-spin"></i> Testing Google Sheets Connection...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Application -->
+    <div id="appPage" class="page">
+        <div class="header">
+            <h1>Rock AI Chatbot</h1>
+            <p>Experience the power of AI with our intelligent chatbot assistant</p>
+            <div class="api-status connected" id="apiStatus">
+                <i class="fas fa-circle"></i> Problem Solver Connected
+            </div>
+        </div>
+        
+        <div class="container">
+            <nav class="navbar">
+                <div class="nav-links">
+                    <a href="#" class="nav-link active" data-page="chatPage">
+                        <i class="fas fa-comments"></i> Chat
+                    </a>
+                    <a href="#" class="nav-link" data-page="aboutPage">
+                        <i class="fas fa-info-circle"></i> About
+                    </a>
+                    <a href="#" class="nav-link" data-page="adminPage" id="adminLink" style="display: none;">
+                        <i class="fas fa-cog"></i> Admin Panel
+                    </a>
+                </div>
+                
+                <div class="user-info">
+                    <i class="fas fa-user"></i>
+                    <span id="currentUserName">Guest</span>
+                    <button class="btn-secondary" id="logoutBtn" style="padding: 5px 10px;">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </nav>
+            
+            <!-- Chat Page -->
+            <div id="chatPage" class="page active">
+                <div class="card chat-container">
+                    <div class="chat-header">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cGF0aCBmaWxsPSIjMzhiZGY4IiBkPSJNMjU2IDhDMTE5IDggOCAxMTkgOCAyNTZzMTExIDI0OCAyNDggMjQ4IDI0OC0xMTEgMjQ4LTI0OFMzOTMgOCAyNTYgOHptMCA0NDhjLTExMC41IDAtMjAwLTg5LjUtMjAwLTIwMFMxNDUuNSA1NiAyNTYgNTZzMjAwIDg5LjUgMjAwIDIwMC04OS41IDIwMC0yMDAgMjAweiIvPjxwYXRoIGZpbGw9IiMzOGJkZjgiIGQ9Ik0yNzIgMTM2aC0zMmMtNC40IDAtOCAzLjYtOCA4djM1MmMwIDQuNCAzLjYgOCA4IDhoMzJjNC40IDAgOC0zLjYgOC04VjE0NGMwLTQuNC0zLjYtOC04LTh6Ii8+PHBhdGggZmlsbD0iIzM4YmRmOCIgZD0iTTM4NCAxMzZoLTMydjM2MGgzMmM0LjQgMCA4LTMuNiA4LThWMTQ0YzAtNC40LTMuNi04LTgtOHoiLz48L3N2Zz4=" alt="AI Icon">
+                        <h2>AI Assistant</h2>
+                    </div>
+                    
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message bot-message">
+                            Hello! I'm an AI assistant powered by Rock. How can I help you today?
+                        </div>
+                    </div>
+                    
+                    <div class="typing-indicator" id="typingIndicator">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    
+                    <div class="chat-input">
+                        <input type="text" id="userInput" placeholder="Type your message here...">
+                        <button id="sendButton"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- About Page -->
+            <div id="aboutPage" class="page">
+                <div class="card about-section">
+                    <h2>About Rock AI Chatbot</h2>
+                    <p>This AI-powered chatbot is designed to assist you with various tasks and answer your questions using advanced natural language processing.</p>
+                    
+                    <div class="creator-info">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDAiIHI9IjEwMCIgZmlsbD0iIzJhNmI4MyIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjgwIiByPSI0MCIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0xMDAgMTQwYy0zMy4xIDAtNjAgMjYuOS02MCA2MGgxMjBjMC0zMy4xLTI2LjktNjAtNjAtNjB6IiBmaWxsPSIjZmZmIi8+PC9zdmc+" alt="Creator Photo" class="creator-photo">
+                        <div class="creator-details">
+                            <h3>Rohit Choudhary</h3>
+                            <p>Full Stack Developer & AI Enthusiast with over 5 years of experience in building web applications and AI solutions. Passionate about creating innovative technology that solves real-world problems.</p>
+                            <p>This chatbot was created as a demonstration of modern web development techniques combined with AI capabilities.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="staff-management">
+                        <h2 style="margin-top: 40px; margin-bottom: 20px;">Our Team</h2>
+                        <div class="staff-grid" id="staffGrid">
+                            <!-- Staff members will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Admin Panel -->
+            <div id="adminPage" class="page admin-panel">
+                <div class="card">
+                    <div class="admin-section">
+                        <h2>Dashboard</h2>
+                        <div class="stats-container">
+                            <div class="stat-card">
+                                <div class="stat-value" id="totalUsers">0</div>
+                                <div class="stat-label">Total Users</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="todayUsers">0</div>
+                                <div class="stat-label">Today's Users</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="activeUsers">0</div>
+                                <div class="stat-label">Active Users</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-section">
+                        <h2>User Activity</h2>
+                        <div class="search-bar">
+                            <input type="text" id="userSearch" class="input-field" placeholder="Search users...">
+                            <button class="btn" id="searchBtn">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                            <button class="btn-secondary" id="refreshBtn">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table class="users-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Login Time</th>
+                                        <th>User ID</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTableBody">
+                                    <!-- User data will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-section">
+                        <h2>About Section Editor</h2>
+                        <form id="aboutEditorForm" class="about-editor">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="creatorName">Creator Name</label>
+                                    <input type="text" id="creatorName" class="input-field" value="Rohit Choudhary">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="creatorTitle">Creator Title</label>
+                                    <input type="text" id="creatorTitle" class="input-field" value="Full Stack Developer & AI Enthusiast">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="creatorDescription">Creator Description</label>
+                                <textarea id="creatorDescription" class="input-field">Full Stack Developer & AI Enthusiast with over  years of experience in building web applications and AI solutions. Passionate about creating innovative technology that solves real-world problems.</textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="creatorImage">Creator Image URL</label>
+                                <input type="text" id="creatorImage" class="input-field" value="https://i.postimg.cc/FRQKdWWy/photo-2025-09-30-19-54-40.jpg">
+                            </div>
+                            
+                            <button type="submit" class="btn">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="admin-section">
+                        <h2>Staff Management</h2>
+                        <form id="staffForm" class="about-editor">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="staffName">Staff Name</label>
+                                    <input type="text" id="staffName" class="input-field" placeholder="Enter staff name">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="staffRole">Staff Role</label>
+                                    <input type="text" id="staffRole" class="input-field" placeholder="Enter staff role">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="staffDescription">Staff Description</label>
+                                <textarea id="staffDescription" class="input-field" placeholder="Enter staff description"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="staffImage">Staff Image URL</label>
+                                <input type="text" id="staffImage" class="input-field" placeholder="Enter image URL">
+                            </div>
+                            
+                            <button type="submit" class="btn" id="addStaffBtn">
+                                <i class="fas fa-plus"></i> Add Staff Member
+                            </button>
+                        </form>
+                        
+                        <div class="staff-grid" id="adminStaffGrid">
+                            <!-- Staff members for admin editing will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const loginPage = document.getElementById('loginPage');
+            const appPage = document.getElementById('appPage');
+            const loginForm = document.getElementById('loginForm');
+            const userNameInput = document.getElementById('userName');
+            const passwordInput = document.getElementById('password');
+            const passwordGroup = document.getElementById('passwordGroup');
+            const currentUserName = document.getElementById('currentUserName');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pages = document.querySelectorAll('.page');
+            const adminLink = document.getElementById('adminLink');
+            const sheetsStatus = document.getElementById('sheetsStatus');
+            
+            // Chat Elements
+            const chatMessages = document.getElementById('chatMessages');
+            const userInput = document.getElementById('userInput');
+            const sendButton = document.getElementById('sendButton');
+            const typingIndicator = document.getElementById('typingIndicator');
+            const apiStatus = document.getElementById('apiStatus');
+            
+            // Admin Elements
+            const userSearch = document.getElementById('userSearch');
+            const searchBtn = document.getElementById('searchBtn');
+            const refreshBtn = document.getElementById('refreshBtn');
+            const usersTableBody = document.getElementById('usersTableBody');
+            const aboutEditorForm = document.getElementById('aboutEditorForm');
+            const staffForm = document.getElementById('staffForm');
+            const adminStaffGrid = document.getElementById('adminStaffGrid');
+            const staffGrid = document.getElementById('staffGrid');
+            const totalUsers = document.getElementById('totalUsers');
+            const todayUsers = document.getElementById('todayUsers');
+            const activeUsers = document.getElementById('activeUsers');
+            
+            // DeepSeek API configuration
+            const API_KEY = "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";
+            const API_URL = "https://openrouter.ai/api/v1/chat/completions";
+            const MODEL = "deepseek/deepseek-chat";
+            
+            // Google Apps Script URL - YOUR PROVIDED URL
+            const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzPmkI6MhBrxUtB5cRfvEp-jH5MzmZ5clWTlq9yDE4AG_D96GBXztIBseyKf_5O4To/exec";
+            
+            // Admin credentials
+            const ADMIN_USERNAME = "ADMIN@123";
+            const ADMIN_PASSWORD = "@ADMIN%5WORD";
+            
+            // Application State
+            let currentUser = null;
+            let isAdmin = false;
+            let userActivity = JSON.parse(localStorage.getItem('userActivity')) || [];
+            let aboutData = JSON.parse(localStorage.getItem('aboutData')) || {
+                name: "Rohit Choudhary",
+                title: "Full Stack Developer & AI Enthusiast",
+                description: "Full Stack Developer & AI Enthusiast with over 5 years of experience in building web applications and AI solutions. Passionate about creating innovative technology that solves real-world problems.",
+                image: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDAiIHI9IjEwMCIgZmlsbD0iIzJhNmI4MyIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjgwIiByPSI0MCIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0xMDAgMTQwYy0zMy4xIDAtNjAgMjYuOS02MCA2MGgxMjBjMC0zMy4xLTI2LjktNjAtNjAtNjB6IiBmaWxsPSIjZmZmIi8+PC9zdmc+"
+            };
+            
+            let staffData = JSON.parse(localStorage.getItem('staffData')) || [
+                {
+                    id: 1,
+                    name: "Rohit Choudhary",
+                    role: "Founder & CEO",
+                    description: "Full Stack Developer & AI Enthusiast with over 5 years of experience.",
+                    image: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDAiIHI9IjEwMCIgZmlsbD0iIzJhNmI4MyIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjgwIiByPSI0MCIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0xMDAgMTQwYy0zMy4xIDAtNjAgMjYuOS02MCA2MGgxMjBjMC0zMy4xLTI2LjktNjAtNjAtNjB6IiBmaWxsPSIjZmZmIi8+PC9zdmc+"
+                }
+            ];
+
+            // Initialize the application
+            function initApp() {
+                // Check if user is already logged in
+                const savedUser = localStorage.getItem('currentUser');
+                if (savedUser) {
+                    currentUser = savedUser;
+                    currentUserName.textContent = currentUser;
+                    loginPage.classList.remove('active');
+                    appPage.classList.add('active');
+                    
+                    // Check if user is admin
+                    isAdmin = localStorage.getItem('isAdmin') === 'true';
+                    if (isAdmin) {
+                        adminLink.style.display = 'flex';
+                        loadUserActivity();
+                        updateStats();
+                    }
+                    
+                    // Load about data
+                    loadAboutData();
+                    loadStaffData();
+                }
+                
+                // Test Google Sheets connection immediately
+                testSheetsConnection();
+                
+                // Set up event listeners
+                setupEventListeners();
+            }
+            
+            // Test Google Sheets connection
+            async function testSheetsConnection() {
+                try {
+                    const response = await fetch(GOOGLE_SCRIPT_URL);
+                    const data = await response.json();
+                    
+                    if (data.status === 'success') {
+                        sheetsStatus.className = 'api-status connected';
+                        sheetsStatus.innerHTML = '<i class="fas fa-database"></i> Google Sheets Connected Successfully';
+                        console.log('✅ Google Sheets connection successful');
+                    } else {
+                        throw new Error(data.message || 'Connection failed');
+                    }
+                } catch (error) {
+                    console.error('❌ Google Sheets connection error:', error);
+                    sheetsStatus.className = 'api-status disconnected';
+                    sheetsStatus.innerHTML = '<i class="fas fa-database"></i> Google Sheets Not Connected - Using Local Storage';
+                }
+            }
+            
+            // Set up all event listeners
+            function setupEventListeners() {
+                // Login form
+                loginForm.addEventListener('submit', handleLogin);
+                
+                // Username field change
+                userNameInput.addEventListener('input', function() {
+                    if (this.value === ADMIN_USERNAME) {
+                        passwordGroup.style.display = 'block';
+                    } else {
+                        passwordGroup.style.display = 'none';
+                    }
+                });
+                
+                // Logout button
+                logoutBtn.addEventListener('click', handleLogout);
+                
+                // Navigation
+                navLinks.forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const targetPage = this.getAttribute('data-page');
+                        switchPage(targetPage);
+                        
+                        // Update active nav link
+                        navLinks.forEach(l => l.classList.remove('active'));
+                        this.classList.add('active');
+                    });
+                });
+                
+                // Chat functionality
+                sendButton.addEventListener('click', handleUserInput);
+                userInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        handleUserInput();
+                    }
+                });
+                
+                // Admin functionality
+                searchBtn.addEventListener('click', handleUserSearch);
+                refreshBtn.addEventListener('click', function() {
+                    loadUserActivity();
+                    updateStats();
+                });
+                aboutEditorForm.addEventListener('submit', handleAboutUpdate);
+                staffForm.addEventListener('submit', handleStaffAdd);
+                
+                // Focus input field on load
+                userInput.focus();
+            }
+            
+            // Handle user login
+            function handleLogin(e) {
+                e.preventDefault();
+                
+                const userName = userNameInput.value.trim();
+                if (userName === '') return;
+                
+                // Check if admin login
+                if (userName === ADMIN_USERNAME) {
+                    const password = passwordInput.value.trim();
+                    if (password !== ADMIN_PASSWORD) {
+                        alert('Invalid admin password!');
+                        return;
+                    }
+                    isAdmin = true;
+                    localStorage.setItem('isAdmin', 'true');
+                } else {
+                    isAdmin = false;
+                    localStorage.setItem('isAdmin', 'false');
+                }
+                
+                currentUser = userName;
+                currentUserName.textContent = currentUser;
+                
+                // Save user to localStorage
+                localStorage.setItem('currentUser', currentUser);
+                
+                // Record login activity
+                recordUserActivity(userName);
+                
+                // Show admin link if admin
+                if (isAdmin) {
+                    adminLink.style.display = 'flex';
+                    loadUserActivity();
+                    updateStats();
+                }
+                
+                // Switch to app page
+                loginPage.classList.remove('active');
+                appPage.classList.add('active');
+                
+                // Load about data
+                loadAboutData();
+                loadStaffData();
+                
+                // Clear login form
+                userNameInput.value = '';
+                passwordInput.value = '';
+                passwordGroup.style.display = 'none';
+            }
+            
+            // Handle user logout
+            function handleLogout() {
+                currentUser = null;
+                isAdmin = false;
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('isAdmin');
+                appPage.classList.remove('active');
+                loginPage.classList.add('active');
+                adminLink.style.display = 'none';
+            }
+            
+            // Switch between pages
+            function switchPage(pageId) {
+                pages.forEach(page => {
+                    if (page.id === pageId) {
+                        page.classList.add('active');
+                    } else if (page.id !== 'loginPage' && page.id !== 'appPage') {
+                        page.classList.remove('active');
+                    }
+                });
+                
+                // Special handling for admin page
+                if (pageId === 'adminPage' && isAdmin) {
+                    loadUserActivity();
+                    updateStats();
+                    loadStaffDataForAdmin();
+                }
+                
+                // Special handling for about page
+                if (pageId === 'aboutPage') {
+                    loadStaffData();
+                }
+            }
+            
+            // Record user activity to localStorage and Google Sheets
+            function recordUserActivity(userName) {
+                const timestamp = new Date().toLocaleString();
+                const activity = { 
+                    userName, 
+                    timestamp,
+                    userId: 'temp_' + Date.now()
+                };
+                
+                // Save to localStorage immediately
+                userActivity.push(activity);
+                localStorage.setItem('userActivity', JSON.stringify(userActivity));
+                
+                // Send to Google Sheets using URL parameters (like your working project)
+                sendToGoogleSheets(userName, timestamp).then(result => {
+                    if (result.status === 'success') {
+                        // Update the activity with the real userId from Google Sheets
+                        activity.userId = result.userId;
+                        localStorage.setItem('userActivity', JSON.stringify(userActivity));
+                        
+                        // Update stats if admin
+                        if (isAdmin) {
+                            updateStats();
+                        }
+                        
+                        console.log('✅ User data saved to Google Sheets:', result);
+                    } else {
+                        console.error('❌ Failed to save to Google Sheets:', result);
+                    }
+                }).catch(error => {
+                    console.error('❌ Error saving to Google Sheets:', error);
+                });
+            }
+            
+            // Send user data to Google Sheets (using URL parameters like your working project)
+            async function sendToGoogleSheets(userName, timestamp) {
+                try {
+                    // Using URL parameters instead of JSON body (like your working project)
+                    const response = await fetch(`${GOOGLE_SCRIPT_URL}?name=${encodeURIComponent(userName)}&timestamp=${encodeURIComponent(timestamp)}`, {
+                        method: 'POST'
+                    });
+                    
+                    const data = await response.json();
+                    console.log('Google Sheets response:', data);
+                    
+                    if (data.status === 'success') {
+                        return data;
+                    } else {
+                        throw new Error(data.message || 'Unknown error from Google Sheets');
+                    }
+                } catch (error) {
+                    console.error('Error sending data to Google Sheets:', error);
+                    
+                    // Fallback to localStorage
+                    const fallbackData = {
+                        userName: userName,
+                        timestamp: timestamp,
+                        userId: 'local_' + Date.now()
+                    };
+                    userActivity.push(fallbackData);
+                    localStorage.setItem('userActivity', JSON.stringify(userActivity));
+                    
+                    return { 
+                        status: 'error', 
+                        message: 'Using local storage as fallback: ' + error.message,
+                        userId: fallbackData.userId
+                    };
+                }
+            }
+            
+            // Load user activity for admin panel
+            async function loadUserActivity() {
+                try {
+                    // Try to load from Google Sheets first
+                    const response = await fetch(GOOGLE_SCRIPT_URL);
+                    const data = await response.json();
+                    
+                    if (data.status === 'success') {
+                        // Update local storage with data from sheets
+                        userActivity = data.data.map(row => ({
+                            userName: row.Name,
+                            timestamp: row['Login Timestamp'],
+                            userId: 'google_sheets_user'
+                        }));
+                        
+                        localStorage.setItem('userActivity', JSON.stringify(userActivity));
+                        console.log('✅ User activity loaded from Google Sheets');
+                    } else {
+                        throw new Error(data.message || 'Failed to load data from Google Sheets');
+                    }
+                } catch (error) {
+                    console.error('❌ Error loading data from Google Sheets:', error);
+                    
+                    // Use local storage data if available
+                    const localData = localStorage.getItem('userActivity');
+                    if (localData) {
+                        userActivity = JSON.parse(localData);
+                        console.log('📁 Using local storage data');
+                    }
+                }
+                
+                // Render the table
+                renderUserTable();
+                updateStats();
+            }
+            
+            // Render user table
+            function renderUserTable() {
+                usersTableBody.innerHTML = '';
+                
+                userActivity.forEach(activity => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${activity.userName}</td>
+                        <td>${activity.timestamp}</td>
+                        <td>${activity.userId}</td>
+                        <td>
+                            <button class="btn-secondary" style="padding: 5px 10px;" onclick="deleteUser('${activity.userId}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    usersTableBody.appendChild(row);
+                });
+            }
+            
+            // Handle user search in admin panel
+            function handleUserSearch() {
+                const searchTerm = userSearch.value.toLowerCase();
+                const filteredActivity = userActivity.filter(activity => 
+                    activity.userName.toLowerCase().includes(searchTerm) ||
+                    activity.userId.toLowerCase().includes(searchTerm)
+                );
+                
+                usersTableBody.innerHTML = '';
+                filteredActivity.forEach(activity => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${activity.userName}</td>
+                        <td>${activity.timestamp}</td>
+                        <td>${activity.userId}</td>
+                        <td>
+                            <button class="btn-secondary" style="padding: 5px 10px;" onclick="deleteUser('${activity.userId}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    usersTableBody.appendChild(row);
+                });
+            }
+            
+            // Update admin stats
+            function updateStats() {
+                // Total users
+                totalUsers.textContent = userActivity.length;
+                
+                // Today's users
+                const today = new Date().toDateString();
+                const todayCount = userActivity.filter(activity => {
+                    const activityDate = new Date(activity.timestamp).toDateString();
+                    return activityDate === today;
+                }).length;
+                todayUsers.textContent = todayCount;
+                
+                // Active users (last 24 hours)
+                const last24Hours = new Date(Date.now() - 24 * 60 * 60 * 1000);
+                const activeCount = userActivity.filter(activity => {
+                    const activityTime = new Date(activity.timestamp);
+                    return activityTime > last24Hours;
+                }).length;
+                activeUsers.textContent = activeCount;
+            }
+            
+            // Load about data
+            function loadAboutData() {
+                const savedAboutData = localStorage.getItem('aboutData');
+                if (savedAboutData) {
+                    aboutData = JSON.parse(savedAboutData);
+                    
+                    // Update about page
+                    document.querySelector('.creator-photo').src = aboutData.image;
+                    document.querySelector('.creator-details h3').textContent = aboutData.name;
+                    document.querySelector('.creator-details p').textContent = aboutData.description;
+                    
+                    // Update admin form
+                    document.getElementById('creatorName').value = aboutData.name;
+                    document.getElementById('creatorTitle').value = aboutData.title;
+                    document.getElementById('creatorDescription').value = aboutData.description;
+                    document.getElementById('creatorImage').value = aboutData.image;
+                }
+            }
+            
+            // Handle about section update
+            function handleAboutUpdate(e) {
+                e.preventDefault();
+                
+                aboutData = {
+                    name: document.getElementById('creatorName').value,
+                    title: document.getElementById('creatorTitle').value,
+                    description: document.getElementById('creatorDescription').value,
+                    image: document.getElementById('creatorImage').value
+                };
+                
+                // Save to localStorage
+                localStorage.setItem('aboutData', JSON.stringify(aboutData));
+                
+                // Update about page
+                document.querySelector('.creator-photo').src = aboutData.image;
+                document.querySelector('.creator-details h3').textContent = aboutData.name;
+                document.querySelector('.creator-details p').textContent = aboutData.description;
+                
+                alert('About section updated successfully!');
+            }
+            
+            // Load staff data for about page
+            function loadStaffData() {
+                staffGrid.innerHTML = '';
+                
+                staffData.forEach(staff => {
+                    const staffCard = document.createElement('div');
+                    staffCard.className = 'staff-card';
+                    staffCard.innerHTML = `
+                        <img src="${staff.image}" alt="${staff.name}" class="staff-photo">
+                        <div class="staff-name">${staff.name}</div>
+                        <div class="staff-role">${staff.role}</div>
+                        <div class="staff-description">${staff.description}</div>
+                    `;
+                    staffGrid.appendChild(staffCard);
+                });
+            }
+            
+            // Load staff data for admin panel
+            function loadStaffDataForAdmin() {
+                adminStaffGrid.innerHTML = '';
+                
+                staffData.forEach(staff => {
+                    const staffCard = document.createElement('div');
+                    staffCard.className = 'staff-card';
+                    staffCard.innerHTML = `
+                        <img src="${staff.image}" alt="${staff.name}" class="staff-photo">
+                        <div class="staff-name">${staff.name}</div>
+                        <div class="staff-role">${staff.role}</div>
+                        <div class="staff-description">${staff.description}</div>
+                        <div class="staff-actions">
+                            <button class="btn-secondary" onclick="editStaff(${staff.id})">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn-secondary" onclick="deleteStaff(${staff.id})">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    `;
+                    adminStaffGrid.appendChild(staffCard);
+                });
+            }
+            
+            // Handle staff addition
+            function handleStaffAdd(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('staffName').value.trim();
+                const role = document.getElementById('staffRole').value.trim();
+                const description = document.getElementById('staffDescription').value.trim();
+                const image = document.getElementById('staffImage').value.trim();
+                
+                if (!name || !role || !description || !image) {
+                    alert('Please fill all fields!');
+                    return;
+                }
+                
+                const newStaff = {
+                    id: Date.now(),
+                    name,
+                    role,
+                    description,
+                    image
+                };
+                
+                staffData.push(newStaff);
+                localStorage.setItem('staffData', JSON.stringify(staffData));
+                
+                // Refresh staff displays
+                loadStaffData();
+                loadStaffDataForAdmin();
+                
+                // Clear form
+                document.getElementById('staffName').value = '';
+                document.getElementById('staffRole').value = '';
+                document.getElementById('staffDescription').value = '';
+                document.getElementById('staffImage').value = '';
+                
+                alert('Staff member added successfully!');
+            }
+            
+            // Chat functionality
+            function addMessage(text, isUser) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(isUser ? 'user-message' : 'bot-message');
+                
+                // Add message actions for user messages
+                if (isUser) {
+                    messageDiv.innerHTML = `
+                        ${text}
+                        <div class="message-actions">
+                            <button class="message-action" onclick="copyMessage(this)">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            <button class="message-action" onclick="editMessage(this)">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    messageDiv.textContent = text;
+                }
+                
+                chatMessages.appendChild(messageDiv);
+                
+                // Scroll to bottom
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // Function to simulate typing
+            function showTyping() {
+                typingIndicator.style.display = 'block';
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // Function to hide typing
+            function hideTyping() {
+                typingIndicator.style.display = 'none';
+            }
+            
+            // Function to update API status
+            function updateApiStatus(connected) {
+                if (connected) {
+                    apiStatus.className = 'api-status connected';
+                    apiStatus.innerHTML = '<i class="fas fa-circle"></i> Problem Solver Connected';
+                } else {
+                    apiStatus.className = 'api-status disconnected';
+                    apiStatus.innerHTML = '<i class="fas fa-circle"></i> Problem Solver Disconnected';
+                }
+            }
+            
+            // Function to call DeepSeek API
+            async function callDeepSeekAPI(message) {
+                try {
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${API_KEY}`,
+                            'HTTP-Referer': window.location.href,
+                            'X-Title': 'DeepSeek Chatbot'
+                        },
+                        body: JSON.stringify({
+                            model: MODEL,
+                            messages: [
+                                { role: 'user', content: message }
+                            ]
+                        })
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`API error: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    return data.choices[0].message.content;
+                } catch (error) {
+                    console.error('Error calling DeepSeek API:', error);
+                    updateApiStatus(false);
+                    return "I'm having trouble connecting right now. Please try again later.";
+                }
+            }
+            
+            // Function to handle user input
+            async function handleUserInput() {
+                const text = userInput.value.trim();
+                if (text === '') return;
+                
+                // Add user message
+                addMessage(text, true);
+                
+                // Clear input
+                userInput.value = '';
+                
+                // Check for specific queries
+                if (text.toLowerCase().includes('who created you')) {
+                    showTyping();
+                    setTimeout(() => {
+                        hideTyping();
+                        addMessage("I was created by Rohit Choudhary, a Full Stack Developer & AI Enthusiast. You can learn more about him in the About section!", false);
+                    }, 1000);
+                    return;
+                }
+                
+                // Show typing indicator
+                showTyping();
+                
+                // Call DeepSeek API
+                try {
+                    const response = await callDeepSeekAPI(text);
+                    hideTyping();
+                    addMessage(response, false);
+                    updateApiStatus(true);
+                } catch (error) {
+                    hideTyping();
+                    addMessage("Sorry, I encountered an error processing your request.", false);
+                    updateApiStatus(false);
+                }
+            }
+            
+            // Copy message function
+            window.copyMessage = function(button) {
+                const messageText = button.closest('.message').textContent;
+                navigator.clipboard.writeText(messageText).then(() => {
+                    // Show copied feedback
+                    const originalIcon = button.innerHTML;
+                    button.innerHTML = '<i class="fas fa-check"></i>';
+                    setTimeout(() => {
+                        button.innerHTML = originalIcon;
+                    }, 1000);
+                });
+            };
+            
+            // Edit message function
+            window.editMessage = function(button) {
+                const messageDiv = button.closest('.message');
+                const messageText = messageDiv.textContent;
+                
+                // Replace message with input field
+                const inputField = document.createElement('input');
+                inputField.type = 'text';
+                inputField.className = 'input-field';
+                inputField.value = messageText;
+                inputField.style.marginBottom = '10px';
+                
+                const saveButton = document.createElement('button');
+                saveButton.className = 'btn';
+                saveButton.innerHTML = '<i class="fas fa-save"></i> Save';
+                saveButton.style.marginRight = '5px';
+                
+                const cancelButton = document.createElement('button');
+                cancelButton.className = 'btn-secondary';
+                cancelButton.innerHTML = '<i class="fas fa-times"></i> Cancel';
+                
+                const buttonContainer = document.createElement('div');
+                buttonContainer.appendChild(saveButton);
+                buttonContainer.appendChild(cancelButton);
+                
+                messageDiv.innerHTML = '';
+                messageDiv.appendChild(inputField);
+                messageDiv.appendChild(buttonContainer);
+                
+                // Focus input
+                inputField.focus();
+                
+                // Save edited message
+                saveButton.addEventListener('click', function() {
+                    const newText = inputField.value.trim();
+                    if (newText) {
+                        messageDiv.innerHTML = `
+                            ${newText}
+                            <div class="message-actions">
+                                <button class="message-action" onclick="copyMessage(this)">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                                <button class="message-action" onclick="editMessage(this)">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        `;
+                    }
+                });
+                
+                // Cancel editing
+                cancelButton.addEventListener('click', function() {
+                    messageDiv.innerHTML = `
+                        ${messageText}
+                        <div class="message-actions">
+                            <button class="message-action" onclick="copyMessage(this)">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            <button class="message-action" onclick="editMessage(this)">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+            };
+            
+            // Delete user function (for admin)
+            window.deleteUser = function(userId) {
+                if (confirm('Are you sure you want to delete this user?')) {
+                    userActivity = userActivity.filter(activity => activity.userId !== userId);
+                    localStorage.setItem('userActivity', JSON.stringify(userActivity));
+                    renderUserTable();
+                    updateStats();
+                }
+            };
+            
+            // Edit staff function
+            window.editStaff = function(staffId) {
+                const staff = staffData.find(s => s.id === staffId);
+                if (!staff) return;
+                
+                document.getElementById('staffName').value = staff.name;
+                document.getElementById('staffRole').value = staff.role;
+                document.getElementById('staffDescription').value = staff.description;
+                document.getElementById('staffImage').value = staff.image;
+                
+                // Change button to update
+                const addBtn = document.getElementById('addStaffBtn');
+                addBtn.innerHTML = '<i class="fas fa-save"></i> Update Staff Member';
+                addBtn.onclick = function(e) {
+                    e.preventDefault();
+                    
+                    staff.name = document.getElementById('staffName').value.trim();
+                    staff.role = document.getElementById('staffRole').value.trim();
+                    staff.description = document.getElementById('staffDescription').value.trim();
+                    staff.image = document.getElementById('staffImage').value.trim();
+                    
+                    localStorage.setItem('staffData', JSON.stringify(staffData));
+                    
+                    // Refresh displays
+                    loadStaffData();
+                    loadStaffDataForAdmin();
+                    
+                    // Reset form
+                    document.getElementById('staffName').value = '';
+                    document.getElementById('staffRole').value = '';
+                    document.getElementById('staffDescription').value = '';
+                    document.getElementById('staffImage').value = '';
+                    
+                    addBtn.innerHTML = '<i class="fas fa-plus"></i> Add Staff Member';
+                    addBtn.onclick = handleStaffAdd;
+                    
+                    alert('Staff member updated successfully!');
+                };
+            };
+            
+            // Delete staff function
+            window.deleteStaff = function(staffId) {
+                if (confirm('Are you sure you want to delete this staff member?')) {
+                    staffData = staffData.filter(staff => staff.id !== staffId);
+                    localStorage.setItem('staffData', JSON.stringify(staffData));
+                    loadStaffData();
+                    loadStaffDataForAdmin();
+                }
+            };
+            
+            // Initialize the app
+            initApp();
+        });
+    </script>
+</body>
+</html>
